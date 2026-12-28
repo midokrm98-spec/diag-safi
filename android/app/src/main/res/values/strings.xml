@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Diag Safi</string>
+    <string name="title_activity_main">Diag Safi</string>
+    <string name="package_name">ma.diagsafi.app</string>
+    <string name="custom_url_scheme">ma.diagsafi.app</string>
+</resources>

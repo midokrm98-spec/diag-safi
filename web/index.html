@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diag Safi">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11151b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Car Diagnostic Safi</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#17202b;--mut:#5d6877;--line:#dde1e7;--acc:#c2410c}
+@media(prefers-color-scheme:dark){:root{--bg:#11151b;--card:#1a2029;--fg:#eef1f5;--mut:#9aa5b4;--line:#2d3643}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0 12px}h3{margin:14px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}.wa{background:#15803d;border-color:#15803d;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+label{display:block;font-size:14px;color:var(--mut);margin-top:8px}.mut{color:var(--mut);font-size:14px}
+pre{white-space:pre-wrap;font:inherit;margin:4px 0}
+.paper{background:#fff;color:#111;border:1px solid #ccc;border-radius:6px;padding:18px}
+.plate{display:block;width:100%;max-width:300px;height:auto;margin:4px 0}
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+button,.btn,[role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+</style>
+</head>
+<body>
+<main id="app">Chargement…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="config.js"></script>
+<script>
+const ST={scan:"Scanné",retour:"Retour pour effacement",efface:"Code effacé",revenu:"Code revenu"};
+const CAR=[["owner","Propriétaire"],["phone","Téléphone"],["plate","Matricule"],["vin","VIN (châssis)"],["make","Marque"],["model","Modèle"],["year","Année"]];
+const VIS=[["km","Kilométrage"],["codes","Codes défaut et explication",1],["notes","Conseils pour le mécanicien",1],["done","Travail effectué",1],["price","Prix (DH)"]];
+const CO=[["name","Nom de l'entreprise"],["city","Adresse / ville"],["phone","Téléphone"],["email","E-mail"],["extra","Autres infos"]];
+const NOTE="Diagnostic électronique uniquement : il ne remplace pas un contrôle mécanique. Effacer un code ne répare pas la panne.";
+const app=document.getElementById("app"),$=i=>document.getElementById(i),all=s=>document.querySelectorAll(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>d?new Date(d).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"}):"";
+let sb,me,people={},co={},seq=0;
+const who=id=>people[id]?.name||"—";
+async function q(req){const {data,error}=await req;if(error)throw error;return data}
+function fail(e){console.error(e);alert("Erreur : "+(e?.message||"vérifiez la connexion."))}
+function go(h){if(location.hash==="#"+h)route();else location.hash=h}
+
+const LET={A:"أ",B:"ب",D:"د",H:"هـ",E:"و",T:"ط",Y:"ي",K:"ك",L:"ل",M:"م",N:"ن",C:"ص",F:"ف",R:"ر",S:"س"};
+function plateImg(p){
+ const m=String(p||"").toUpperCase().trim().match(/^(\d{1,5})\s*[-| ]\s*([A-Z]|[\u0621-\u064A]\u0640?)\s*[-| ]\s*(\d{1,2})$/);if(!m)return null;
+ const a=m[2].replace("\u0640",""),lat=LET[m[2]]?m[2]:Object.keys(LET).find(k=>LET[k].replace("\u0640","")===a);if(!lat)return null;
+ const c=document.createElement("canvas");c.width=1040;c.height=220;const x=c.getContext("2d");
+ x.fillStyle="#fff";x.fillRect(0,0,1040,220);x.strokeStyle="#111";x.lineWidth=8;x.strokeRect(4,4,1032,212);
+ x.beginPath();[150,640,840].forEach(v=>{x.moveTo(v,4);x.lineTo(v,216)});x.moveTo(668,116);x.lineTo(812,116);x.stroke();
+ x.fillStyle="#111";x.textAlign="center";x.textBaseline="middle";
+ const t=(s,px,cx,cy,w)=>{x.font="bold "+px+"px Arial, sans-serif";x.fillText(s,cx,cy,w)};
+ t("MA",70,78,114,120);t(m[1],140,395,116,460);t(LET[lat],84,740,58,170);t(lat,84,740,168,170);t(m[3],140,940,116,180);
+ return c.toDataURL("image/png");
+}
+const plateHTML=p=>{const u=plateImg(p);return u?`<img class="plate" src="${u}" alt="${esc(p)}">`:`<b>${esc(p)}</b>`};
+const LOGO=(()=>{const c=document.createElement("canvas");c.width=c.height=240;const x=c.getContext("2d");
+ x.fillStyle="#c2410c";x.beginPath();x.arc(120,120,118,0,7);x.fill();x.fillStyle="#fff";x.beginPath();[[48,140],[62,112],[85,108],[103,80],[152,80],[176,108],[196,118],[196,140]].forEach(([a,b])=>x.lineTo(a,b));x.fill();
+ for(const a of [80,164]){x.fillStyle="#c2410c";x.beginPath();x.arc(a,142,22,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(a,142,14,0,7);x.fill()}
+ x.strokeStyle="#fff";x.lineWidth=7;x.beginPath();[[48,190],[92,190],[106,170],[124,208],[138,190],[192,190]].forEach(([a,b])=>x.lineTo(a,b));x.stroke();return c.toDataURL()})();
+function qr(el,id){if(window.QRCode)new QRCode(el,{text:location.origin+location.pathname+"#car/"+id,width:400,height:400,correctLevel:QRCode.CorrectLevel.M})}
+
+function login(msg){
+ app.innerHTML=`<h1>Car Diagnostic Safi</h1><form id="f"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" required><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required><p style="color:#dc2626">${esc(msg)}</p><button class="pri">Se connecter</button></form>`;
+ $("f").onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)login(error.message==="Invalid login credentials"?"E-mail ou mot de passe incorrect.":"Connexion impossible : "+error.message);else start()};
+}
+async function start(){
+ const {data:{session}}=await sb.auth.getSession();if(!session)return login();
+ const list=await q(sb.from("profiles").select("*"));people=Object.fromEntries(list.map(p=>[p.id,p]));me=people[session.user.id];
+ if(!me?.active){await sb.auth.signOut();return login("Compte non activé. Demandez à l'administrateur.")}
+ co=await q(sb.from("company").select("*").single());route();
+}
+async function route(){
+ if(!me)return;const n=++seq,[a="",id,x]=location.hash.slice(1).split("/");scrollTo(0,0);
+ try{
+  if(a==="new")return carForm();
+  if(a==="photos")return await gallery(n);
+  if(a==="company"&&me.role==="admin")return coForm();
+  if(a==="staff"&&me.role==="admin")return staff();
+  if(a==="log"&&me.role==="admin")return activity();
+  if(!id){const cars=await q(sb.from("cars").select("*").order("updated_at",{ascending:false}).limit(1000));if(n===seq)home(cars);return}
+  const c=await q(sb.from("cars").select("*").eq("id",id).single());
+  const vs=await q(sb.from("visits").select("*").eq("car_id",id).order("created_at"));
+  if(n!==seq)return;
+  if(a==="edit")return carForm(c);
+  if(a==="visit")return visitForm(c,vs.find(v=>v.id===x));
+  const v=vs.find(v=>v.id===x);if(a==="view"&&v)return preview(c,v);
+  car(c,vs,n);
+ }catch(e){app.innerHTML=`<p>Impossible de charger.</p><button id="r">Retour à la liste</button>`;$("r").onclick=()=>go("");fail(e)}
+}
+function home(cars){
+ const admin=me.role==="admin";
+ app.innerHTML=`<div class="row"><img src="${LOGO}" width="52" height="52" alt="Logo"><div><h1 style="margin:0">${esc(co.name)}</h1><div class="mut">${esc(me.name)} · ${admin?"Administrateur":"Employé"}</div></div></div>
+ <div class="row"><button class="pri" id="add">+ Nouvelle voiture</button><button id="gal">📷 Photos</button>${admin?`<button id="st">Employés</button><button id="lg">Activité</button><button id="coe">Entreprise</button><button id="ex">Exporter</button><button id="dm">Créer 4 exemples</button><button id="dx">Supprimer les exemples</button>`:""}<button id="out">Déconnexion</button></div>
+ <input id="s" placeholder="Chercher : matricule, nom, VIN, téléphone"><div id="l"></div>`;
+ $("add").onclick=()=>go("new");$("gal").onclick=()=>go("photos");$("out").onclick=async()=>{await sb.auth.signOut();me=null;login()};
+ if(admin){$("dm").onclick=()=>makeDemo($("dm"));$("dx").onclick=()=>dropDemo($("dx"));$("st").onclick=()=>go("staff");$("lg").onclick=()=>go("log");$("coe").onclick=()=>go("company");
+  $("ex").onclick=async()=>{try{const d={cars:await q(sb.from("cars").select("*")),visits:await q(sb.from("visits").select("*"))};send(new File([JSON.stringify(d)],"export-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"}))}catch(e){fail(e)}}}
+ const items=()=>{const k=$("s").value.toLowerCase();$("l").innerHTML=cars.filter(c=>CAR.map(([f])=>c[f]).join(" ").toLowerCase().includes(k)).map(c=>`<div class="card" data-id="${c.id}" role="button">${plateHTML(c.plate)}<div>${esc(c.make)} ${esc(c.model)} · ${esc(c.owner)}</div><div class="mut">Ajoutée par ${esc(who(c.created_by))}</div></div>`).join("")||`<p class="mut">Aucune voiture.</p>`;all("[data-id]").forEach(e=>e.onclick=()=>go("car/"+e.dataset.id))};
+ $("s").oninput=items;items();
+}
+async function gallery(n){
+ app.innerHTML=`<button id="b">← Liste</button><h1>Photos</h1><input id="s" placeholder="Chercher : matricule, nom, VIN"><div id="l"><p class="mut">Chargement…</p></div><button id="more" hidden>Voir plus</button>`;
+ $("b").onclick=()=>go("");
+ const cars=await q(sb.from("cars").select("*").order("updated_at",{ascending:false}).limit(1000));if(n!==seq)return;
+ let found=[],pos=0,run=0;
+ async function page(r){
+  $("more").hidden=true;let added=0;
+  try{
+   while(pos<found.length&&added<10){
+    const part=found.slice(pos,pos+10);
+    const res=await Promise.all(part.map(async c=>{
+     const files=(await q(sb.storage.from("photos").list(c.id,{limit:100}))).filter(f=>/\.jpg$/.test(f.name));if(!files.length)return"";
+     const urls=await q(sb.storage.from("photos").createSignedUrls(files.map(f=>c.id+"/"+f.name),3600));
+     const shots=files.map((f,i)=>({url:urls[i].signedUrl,type:f.name.startsWith("diag")?"Diagnostic":f.name.startsWith("photo_vin")?"VIN":"Matricule",at:Number((f.name.match(/-(\d+)\.jpg$/)||[])[1])||0})).sort((x,y)=>y.at-x.at);
+     return `<div class="card"><b>${esc(c.plate)}</b> · ${esc(c.owner)}<div class="row">${shots.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener" style="width:calc(50% - 4px);color:inherit;text-decoration:none"><img src="${esc(p.url)}" alt="${p.type}" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px"><div class="mut">${p.type} · ${esc(fmt(p.at))}</div></a>`).join("")}</div><button data-car="${c.id}">Ouvrir la fiche</button></div>`;
+    }));
+    if(n!==seq||r!==run)return;
+    pos+=part.length;added+=res.filter(Boolean).length;$("l").insertAdjacentHTML("beforeend",res.join(""));
+   }
+   all("[data-car]").forEach(b=>b.onclick=()=>go("car/"+b.dataset.car));
+   if(!$("l").children.length)$("l").innerHTML=`<p class="mut">Aucune photo.</p>`;
+   $("more").hidden=pos>=found.length;
+  }catch(e){if(n===seq&&r===run){$("more").hidden=false;fail(e)}}
+ }
+ function search(){const k=$("s").value.toLowerCase();found=cars.filter(c=>CAR.map(([f])=>c[f]).join(" ").toLowerCase().includes(k));pos=0;$("l").innerHTML="";page(++run)}
+ $("s").oninput=search;$("more").onclick=()=>page(run);search();
+}
+const DEMO=[["EXEMPLE Ahmed","12345-A-6","VF1EXEMPLE0000001","Renault","Clio","2016","148000","P0300","scan"],["EXEMPLE Sara","23456-B-8","VF7EXEMPLE0000002","Peugeot","208","2018","96000","P0420","retour"],["EXEMPLE Youssef","34567-D-1","UU1EXEMPLE0000003","Dacia","Logan","2014","212000","P0401 P0380","efface"],["EXEMPLE Fatima","45678-H-40","WVWEXEMPLE0000004","Volkswagen","Golf","2015","175000","P0299 C0035","revenu"]];
+const demoId=i=>"00000000-0000-4000-8000-00000000000"+(i+1);
+function shotBlob(lines,bg,fg){const c=document.createElement("canvas");c.width=1200;c.height=900;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,1200,900);x.fillStyle=fg;x.textAlign="center";lines.forEach((t,i)=>{x.font="bold "+(i?64:52)+"px Arial, sans-serif";x.fillText(t,600,160+i*130,1100)});x.fillStyle="rgba(220,38,38,.6)";x.font="bold 110px Arial, sans-serif";x.fillText("EXEMPLE",600,840);return new Promise(r=>c.toBlob(r,"image/jpeg",.85))}
+async function plateBlob(plate){const i=new Image();i.src=plateImg(plate);await i.decode();const c=document.createElement("canvas");c.width=1200;c.height=900;const x=c.getContext("2d");x.fillStyle="#475569";x.fillRect(0,0,1200,900);x.drawImage(i,80,340,1040,220);x.fillStyle="#fff";x.textAlign="center";x.font="bold 90px Arial, sans-serif";x.fillText("EXEMPLE",600,800);return new Promise(r=>c.toBlob(r,"image/jpeg",.85))}
+async function makeDemo(btn){
+ btn.disabled=true;
+ try{
+  let made=0;
+  for(let i=0;i<DEMO.length;i++){
+   const [owner,plate,vin,make,model,year,km,codes,status]=DEMO[i],id=demoId(i),list=codes.split(" ");
+   btn.textContent=`Création ${i+1}/4…`;
+   const has=await q(sb.from("visits").select("*").eq("car_id",id));if(has.length)continue;
+   const car={owner,phone:"0600-000000",plate,vin,make,model,year,photo_plate:await upload(id,"photo_plate",await plateBlob(plate)),photo_vin:await upload(id,"photo_vin",await shotBlob(["NUMÉRO DE CHÂSSIS (VIN)",vin],"#e5e7eb","#111"))};
+   const old=await q(sb.from("cars").select("*").eq("id",id));
+   await q(old.length?sb.from("cars").update(car).eq("id",id):sb.from("cars").insert({id,...car}));
+   await q(sb.from("visits").insert({car_id:id,km,codes:list.map(c=>c+" : "+(DTC[c]||"à vérifier")).join("\n"),notes:"Exemple : faire contrôler par un mécanicien.",done:status==="scan"?"":"Exemple : lecture et effacement des codes.",price:"150",status,photo_diag:await upload(id,"diag",await shotBlob(["CODES DÉFAUT",...list],"#0f172a","#f8fafc"))}));
+   made++;
+  }
+  alert(made?made+" exemples créés.":"Les exemples existent déjà.");
+ }catch(e){fail(e)}
+ route();
+}
+async function dropDemo(btn){
+ if(!confirm("Supprimer les 4 exemples ? Vos vrais clients ne sont pas touchés."))return;btn.disabled=true;
+ try{
+  for(let i=0;i<DEMO.length;i++){
+   const id=demoId(i),files=await q(sb.storage.from("photos").list(id,{limit:100}));
+   if(files.length)await q(sb.storage.from("photos").remove(files.map(f=>id+"/"+f.name)));
+   await q(sb.from("cars").delete().eq("id",id));
+  }
+  alert("Exemples supprimés.");
+ }catch(e){fail(e)}
+ route();
+}
+function form(title,fields,submit,back){
+ app.innerHTML=`<h1>${title}</h1><form id="f">${fields}<div class="row"><button class="pri" id="ok">Enregistrer</button><button type="button" id="x">Annuler</button></div></form>`;
+ $("x").onclick=()=>go(back);$("f").onsubmit=async e=>{e.preventDefault();$("ok").disabled=true;try{await submit()}catch(err){fail(err);$("ok").disabled=false}};
+}
+const inputs=(list,o)=>list.map(([k,l,area])=>`<label for="${k}">${l}</label>${area?`<textarea id="${k}" rows="4">${esc(o?.[k])}</textarea>`:`<input id="${k}" value="${esc(o?.[k])}" ${["owner","plate","name"].includes(k)?"required":""}>`}`).join("");
+const values=list=>Object.fromEntries(list.map(([k])=>[k,$(k).value.trim()]));
+async function shrink(file){const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();const r=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*r;c.height=i.height*r;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return await new Promise(res=>c.toBlob(res,"image/jpeg",.85))}finally{URL.revokeObjectURL(u)}}
+function carForm(c){
+ const id=c?.id||crypto.randomUUID();
+ const ph=(k,l)=>`<label for="${k}">📷 ${l}</label><input id="${k}" type="file" accept="image/*" capture="environment">`;
+ form(c?"Modifier la voiture":"Nouvelle voiture",ph("photo_plate","Photo matricule")+ph("photo_vin","Photo VIN")+`<p class="mut">Pour remplir un champ : touchez-le, puis « Scanner du texte ». Vérifiez chaque caractère.</p>`+inputs(CAR,c),async()=>{
+  const d=values(CAR);
+  for(const k of ["photo_plate","photo_vin"]){const f=$(k).files[0];if(!f)continue;const path=`${id}/${k}-${Date.now()}.jpg`;await q(sb.storage.from("photos").upload(path,await shrink(f),{contentType:"image/jpeg"}));d[k]=path}
+  await q(c?sb.from("cars").update(d).eq("id",id):sb.from("cars").insert({id,...d}));go("car/"+id);
+ },c?"car/"+id:"");
+}
+const DTC={P0100:"Débitmètre d'air : circuit",P0101:"Débitmètre d'air : signal incohérent",P0113:"Température d'air d'admission : signal haut",P0128:"Thermostat : température moteur trop basse",P0130:"Sonde à oxygène : circuit",P0135:"Sonde à oxygène : chauffage",P0171:"Mélange trop pauvre",P0172:"Mélange trop riche",P0201:"Injecteur cylindre 1 : circuit",P0299:"Turbo : pression insuffisante",P0300:"Ratés d'allumage sur plusieurs cylindres",P0301:"Raté d'allumage cylindre 1",P0302:"Raté d'allumage cylindre 2",P0303:"Raté d'allumage cylindre 3",P0304:"Raté d'allumage cylindre 4",P0335:"Capteur vilebrequin : circuit",P0340:"Capteur arbre à cames : circuit",P0380:"Bougies de préchauffage : circuit",P0401:"Vanne EGR : débit insuffisant",P0420:"Catalyseur : efficacité faible",P0455:"Fuite importante du circuit de vapeurs d'essence",P0500:"Capteur de vitesse",P0562:"Tension batterie trop basse",P0700:"Défaut boîte de vitesses automatique",P2002:"Filtre à particules : efficacité faible",C0035:"Capteur de roue avant gauche (ABS)",U0100:"Communication perdue avec le calculateur moteur"};
+const findCodes=t=>[...new Set((String(t).toUpperCase().match(/\b[PCBU][0-3O][0-9A-FO]{3}\b/g)||[]).map(c=>c[0]+c.slice(1).replace(/O/g,"0")))];
+function loadOCR(){return window.Tesseract?Promise.resolve():new Promise((ok,ko)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";e.onload=ok;e.onerror=()=>{e.remove();ko(new Error("lecteur indisponible"))};document.head.appendChild(e)})}
+async function readFaults(file){
+ const box=$("codes"),msg=$("ocr"),ok=$("ok");ok.disabled=true;msg.textContent="Lecture de la photo… (patientez)";
+ try{
+  await loadOCR();const {data}=await Tesseract.recognize(await shrink(file),"eng");
+  const found=findCodes(data.text),add=found.filter(c=>!box.value.toUpperCase().includes(c));
+  if(add.length)box.value=[box.value.trim(),...add.map(c=>c+" : "+(DTC[c]||"à vérifier"))].filter(Boolean).join("\n");
+  msg.textContent=found.length?found.length+" code(s) lu(s). Vérifiez chaque code.":"Aucun code trouvé. Tapez-les à la main ; la photo sera gardée.";
+ }catch(e){console.error(e);msg.textContent="Lecture impossible. Tapez les codes à la main ; la photo sera gardée."}
+ ok.disabled=false;
+}
+async function upload(carId,name,blob){const path=`${carId}/${name}-${Date.now()}.jpg`;await q(sb.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"}));return path}
+async function signed(path){if(!path)return null;const {data}=await sb.storage.from("photos").createSignedUrl(path,600);return data?.signedUrl||null}
+function visitForm(c,v){
+ form("Visite · "+esc(c.plate),`<label for="photo_diag">📷 Photo du diagnostic (écran de l'appareil)</label><input id="photo_diag" type="file" accept="image/*"><p class="mut" id="ocr">Les codes sont lus automatiquement. Vérifiez-les.</p>`+inputs(VIS,v||{price:"150"})+`<label for="status">Statut</label><select id="status">${Object.entries(ST).map(([k,t])=>`<option value="${k}" ${v?.status===k?"selected":""}>${t}</option>`).join("")}</select>`,async()=>{
+  const d={...values(VIS),status:$("status").value};const f=$("photo_diag").files[0];if(f)d.photo_diag=await upload(c.id,"diag",await shrink(f));
+  await q(v?sb.from("visits").update(d).eq("id",v.id):sb.from("visits").insert({car_id:c.id,...d}));go("car/"+c.id);
+ },"car/"+c.id);
+ $("photo_diag").onchange=e=>{if(e.target.files[0])readFaults(e.target.files[0])};
+}
+const NAMES={cars:"Fiche voiture",visits:"Visite",company:"Entreprise",profiles:"Employé"},ACT={INSERT:"créée",UPDATE:"modifiée",DELETE:"supprimée"};
+const LABEL=Object.fromEntries([...CAR,...VIS,...CO,["status","Statut"],["photo_plate","Photo matricule"],["photo_vin","Photo VIN"],["photo_diag","Photo diagnostic"],["role","Rôle"],["active","Actif"]].map(([k,l])=>[k,l]));
+function logHTML(r){
+ const changes=r.action==="UPDATE"?Object.keys(LABEL).filter(k=>r.old?.[k]!==r.new?.[k]).map(k=>k.startsWith("photo")?LABEL[k]+" remplacée":`${LABEL[k]} : ${r.old?.[k]??"—"} → ${r.new?.[k]??"—"}`):[];
+ return `<div class="card"><b>${esc(who(r.actor))}</b><div class="mut">${esc(fmt(r.at))} · ${NAMES[r.tbl]||""} ${ACT[r.action]||""} · ${esc(r.new?.plate||r.old?.plate||r.new?.name||"")}</div><pre>${esc(changes.join("\n"))}</pre></div>`;
+}
+async function activity(actor=""){
+ let req=sb.from("audit").select("*").order("id",{ascending:false}).limit(200);if(actor)req=req.eq("actor",actor);
+ const rows=await q(req);
+ app.innerHTML=`<button id="b">← Liste</button><h1>Activité (200 dernières)</h1><label for="who">Employé</label><select id="who"><option value="">Tous</option>${Object.values(people).map(p=>`<option value="${p.id}" ${p.id===actor?"selected":""}>${esc(p.name)}</option>`).join("")}</select>${rows.map(logHTML).join("")||"<p>Rien pour le moment.</p>"}`;
+ $("b").onclick=()=>go("");$("who").onchange=()=>activity($("who").value).catch(fail);
+}
+async function api(body){
+ const {data,error}=await sb.functions.invoke("staff-admin",{body});
+ if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){}throw new Error(m)}
+ return data;
+}
+async function staff(){
+ const list=await q(sb.from("profiles").select("*").order("name"));list.forEach(p=>people[p.id]=p);
+ app.innerHTML=`<button id="b">← Liste</button><h1>Employés</h1>
+ <form class="card" id="nf"><b>Créer un compte</b><label for="nn">Nom</label><input id="nn" required><label for="ne">E-mail</label><input id="ne" type="email" autocapitalize="none" autocorrect="off" autocomplete="off" required><label for="np">Mot de passe (8 caractères minimum)</label><input id="np" autocapitalize="none" autocorrect="off" autocomplete="off" minlength="8" required><label for="nr">Accès</label><select id="nr"><option value="employee">Employé</option><option value="admin">Administrateur (tout contrôler)</option></select><p class="mut">Employé : voit, ajoute et modifie les voitures et visites. Ne peut pas supprimer, ni voir l'activité, ni gérer les comptes.</p><button class="pri" id="nc">Créer le compte</button></form>
+ ${list.map(p=>`<div class="card"><label>Nom</label><input data-n="${p.id}" value="${esc(p.name)}"><div class="mut">${p.role==="admin"?"Administrateur":"Employé"} · ${p.active?"Actif":"Bloqué"}</div><div class="row"><button data-s="${p.id}">Enregistrer le nom</button><button data-h="${p.id}">Voir son activité</button>${p.id===me.id?"":`<button data-t="${p.id}">${p.active?"Bloquer":"Activer"}</button><button data-r="${p.id}">${p.role==="admin"?"Passer employé":"Passer administrateur"}</button><button data-p="${p.id}">Nouveau mot de passe</button>`}</div></div>`).join("")}`;
+ $("b").onclick=()=>go("");
+ $("nf").onsubmit=async e=>{e.preventDefault();$("nc").disabled=true;try{await api({action:"create",name:$("nn").value,email:$("ne").value,password:$("np").value,role:$("nr").value});alert("Compte créé. Donnez l'e-mail et le mot de passe à l'employé.");await staff()}catch(err){fail(err);$("nc").disabled=false}};
+ const save=async(id,d)=>{try{await q(sb.from("profiles").update(d).eq("id",id));await staff()}catch(e){fail(e)}};
+ all("[data-s]").forEach(b=>b.onclick=()=>save(b.dataset.s,{name:document.querySelector(`[data-n="${b.dataset.s}"]`).value.trim()}));
+ all("[data-t]").forEach(b=>b.onclick=()=>save(b.dataset.t,{active:!people[b.dataset.t].active}));
+ all("[data-r]").forEach(b=>b.onclick=()=>{const p=people[b.dataset.r],role=p.role==="admin"?"employee":"admin";if(confirm(`${p.name} : passer ${role==="admin"?"administrateur":"employé"} ?`))save(p.id,{role})});
+ all("[data-h]").forEach(b=>b.onclick=()=>activity(b.dataset.h).catch(fail));
+ all("[data-p]").forEach(b=>b.onclick=async()=>{const password=prompt("Nouveau mot de passe (8 caractères minimum)");if(!password)return;try{await api({action:"password",id:b.dataset.p,password});alert("Mot de passe changé.")}catch(e){fail(e)}});
+}
+function coForm(){form("Mon entreprise",inputs(CO,co),async()=>{const d=values(CO);await q(sb.from("company").update(d).eq("id",1));co={...co,...d};go("")},"")}
+async function car(c,vs,n){
+ app.innerHTML=`<button id="b">← Liste</button><div class="card">${plateHTML(c.plate)}${CAR.map(([k,l])=>`<div><span class="mut">${l} :</span> ${esc(c[k])}</div>`).join("")}<div class="mut">Créée par ${esc(who(c.created_by))}, ${esc(fmt(c.created_at))}<br>Modifiée par ${esc(who(c.updated_by))}, ${esc(fmt(c.updated_at))}</div><div class="row" id="ph"></div><div class="row"><button id="ed">Modifier</button></div></div>
+ <button class="pri" id="nv">+ Nouvelle visite</button>
+ ${[...vs].reverse().map(v=>`<div class="card"><b>${esc(fmt(v.created_at))}</b><div class="mut">${esc(ST[v.status])} · ${esc(v.price)} DH<br>Fait par ${esc(who(v.created_by))} · dernière modification : ${esc(who(v.updated_by))}</div><pre>${esc(v.codes)}</pre><div data-d="${v.id}"></div><div class="row"><button data-e="${v.id}">Mettre à jour</button><button class="pri" data-v="${v.id}">Aperçu</button></div></div>`).join("")}
+ <div class="card"><b>QR de cette voiture</b><div id="qr" style="max-width:200px;background:#fff;padding:8px"></div></div><div id="hist"></div>`;
+ $("b").onclick=()=>go("");$("ed").onclick=()=>go("edit/"+c.id);$("nv").onclick=()=>go("visit/"+c.id);
+ all("[data-e]").forEach(b=>b.onclick=()=>go(`visit/${c.id}/${b.dataset.e}`));all("[data-v]").forEach(b=>b.onclick=()=>go(`view/${c.id}/${b.dataset.v}`));
+ qr($("qr"),c.id);all("#qr img,#qr canvas").forEach(e=>{e.style.maxWidth="100%"});
+ for(const [k,l] of [["photo_plate","Photo matricule"],["photo_vin","Photo VIN"]]){if(!c[k])continue;const {data}=await sb.storage.from("photos").createSignedUrl(c[k],600);if(n!==seq)return;if(data)$("ph").insertAdjacentHTML("beforeend",`<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(data.signedUrl)}" width="140" alt="${l}"></a>`)}
+ for(const v of vs){const u=await signed(v.photo_diag);if(n!==seq)return;if(u)document.querySelector(`[data-d="${v.id}"]`).innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" width="140" alt="Photo diagnostic"></a>`}
+ if(me.role==="admin"){const rows=await q(sb.from("audit").select("*").eq("car_id",c.id).order("id",{ascending:false}));if(n===seq)$("hist").innerHTML="<h3>Historique</h3>"+rows.map(logHTML).join("")}
+}
+const sections=v=>[["Défauts relevés",v.codes],["Conseils pour le mécanicien",v.notes],["Travail effectué",v.done]];
+const coLines=()=>["city","phone","email","extra"].map(k=>co[k]).filter(Boolean);
+function preview(c,v){
+ app.innerHTML=`<div class="row"><button id="b">← Retour</button><button class="wa" id="share">Partager le PDF</button></div>
+ <div class="paper"><div class="row"><img src="${LOGO}" width="60" height="60" alt="Logo"><div style="flex:1"><b>${esc(co.name)}</b>${coLines().map(t=>`<div>${esc(t)}</div>`).join("")}</div><div id="pq"></div></div><h3>RAPPORT DE DIAGNOSTIC</h3><div>Date du scan : ${esc(fmt(v.created_at))}<br>Technicien : ${esc(who(v.created_by))}</div><h3>Véhicule</h3>${plateHTML(c.plate)}${CAR.map(([k,l])=>`<div>${l} : ${esc(c[k])||"—"}</div>`).join("")}<div>Kilométrage : ${esc(v.km)||"—"}</div>${sections(v).map(([h,t],i)=>`<h3>${h}</h3><pre>${esc(t)||"—"}</pre>${i?"":'<div id="dg"></div>'}`).join("")}<p>Statut : ${esc(ST[v.status])}<br>Prix : ${esc(v.price)||"—"} DH</p><small>${NOTE}</small></div>`;
+ qr($("pq"),c.id);all("#pq img,#pq canvas").forEach(e=>{e.style.width=e.style.height="80px"});
+ $("b").onclick=()=>go("car/"+c.id);
+ let shot=null;
+ if(v.photo_diag){const b=$("share");b.disabled=true;(async()=>{try{const u=await signed(v.photo_diag);const blob=await (await fetch(u)).blob();const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});const i=new Image();i.src=url;await i.decode();shot={url,w:i.width,h:i.height};if($("dg"))$("dg").innerHTML=`<img src="${url}" alt="Photo diagnostic" style="max-width:100%">`}catch(e){console.error(e)}b.disabled=false})()}
+ $("share").onclick=()=>{let f;try{f=makePDF(c,v,shot)}catch(e){return fail(e)}send(f)};
+}
+function makePDF(c,v,shot){
+ const p=new jspdf.jsPDF();let y=48;
+ const line=(t,size=11,bold=false)=>{p.setFont("helvetica",bold?"bold":"normal");p.setFontSize(size);p.splitTextToSize(String(t),y<55?138:180).forEach(l=>{if(y>280){p.addPage();y=20}p.text(l,15,y);y+=size*.5})};
+ p.addImage(LOGO,"PNG",15,10,22,22);p.setFont("helvetica","bold");p.setFontSize(15);p.text(p.splitTextToSize(co.name,112)[0],41,16);p.setFont("helvetica","normal");p.setFontSize(9);coLines().forEach((t,i)=>p.text(p.splitTextToSize(t,112)[0],41,21+i*4.2));
+ const h=document.createElement("div");qr(h,c.id);const code=h.querySelector("canvas");if(code)p.addImage(code.toDataURL(),"PNG",160,10,35,35);
+ line("RAPPORT DE DIAGNOSTIC",18,true);line("Date du scan : "+fmt(v.created_at));line("Technicien : "+who(v.created_by));y+=4;
+ line("Véhicule",13,true);const pl=plateImg(c.plate);if(pl){p.addImage(pl,"PNG",15,y-3,75,15.9);y+=19}
+ CAR.forEach(([k,l])=>line(l+" : "+(c[k]||"—")));line("Kilométrage : "+(v.km||"—"));
+ sections(v).forEach(([t,s],i)=>{y+=4;line(t,13,true);line(s||"—");if(!i&&shot){let w=100,h=w*shot.h/shot.w;if(h>90){h=90;w=h*shot.w/shot.h}if(y+h>280){p.addPage();y=20}p.addImage(shot.url,"JPEG",15,y,w,h);y+=h+4}});y+=4;line("Statut : "+ST[v.status]);line("Prix : "+(v.price||"—")+" DH");y+=6;line(NOTE,9);
+ return new File([p.output("blob")],"Rapport-"+(c.plate.replace(/[^a-zA-Z0-9]+/g,"-")||c.id)+".pdf",{type:"application/pdf"});
+}
+async function send(file){
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=="AbortError")alert("Partage impossible. Réessayez.")}return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(console.error);
+(async()=>{
+ if(!window.supabase)return app.textContent="Pas de connexion Internet. Rouvrez l'application.";
+ if(!window.CONFIG||CONFIG.url.startsWith("PASTE"))return app.textContent="Configuration manquante : remplissez config.js.";
+ sb=supabase.createClient(CONFIG.url,CONFIG.key);addEventListener("hashchange",route);
+ try{await start()}catch(e){login("Connexion impossible. Vérifiez la configuration.");console.error(e)}
+})();
+</script>
+</body>
+</html>

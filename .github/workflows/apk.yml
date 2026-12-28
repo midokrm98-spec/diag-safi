@@ -1,0 +1,42 @@
+name: Build APK
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run sync
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Add the KEYSTORE_B64 and KEYSTORE_PASSWORD secrets first"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Build
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: sh gradlew assembleRelease
+      - run: cp android/app/build/outputs/apk/release/app-release.apk diag-safi.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: diag-safi-apk, path: diag-safi.apk }
+      - name: Publish on the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$EVENT" = "release" ]; then gh release upload "$TAG" diag-safi.apk --clobber
+          else gh release create "v1.0.${{ github.run_number }}" diag-safi.apk --title "Diag Safi 1.0.${{ github.run_number }}" --notes "Android APK" --latest; fi

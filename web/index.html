@@ -2,34 +2,63 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Diag Safi">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11151b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f8">
+
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Car Diagnostic Safi</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--fg:#17202b;--mut:#5d6877;--line:#dde1e7;--acc:#c2410c}
-@media(prefers-color-scheme:dark){:root{--bg:#11151b;--card:#1a2029;--fg:#eef1f5;--mut:#9aa5b4;--line:#2d3643}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0 12px}h3{margin:14px 0 4px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
-button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
-.pri{background:var(--acc);border-color:var(--acc);color:#fff}.wa{background:#15803d;border-color:#15803d;color:#fff}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
-input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
-label{display:block;font-size:14px;color:var(--mut);margin-top:8px}.mut{color:var(--mut);font-size:14px}
-pre{white-space:pre-wrap;font:inherit;margin:4px 0}
-.paper{background:#fff;color:#111;border:1px solid #ccc;border-radius:6px;padding:18px}
-.plate{display:block;width:100%;max-width:300px;height:auto;margin:4px 0}
+:root{color-scheme:light;--bg:#f6f7f8;--card:#fff;--fg:#111418;--mut:#6b7280;--line:#e9ebee;--soft:#f1f3f5;--acc:#08754a;--acc2:#0c8a58;--tint:#e8f4ee;--shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px -14px rgba(16,24,40,.18)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 16px 120px}
+h1{font-size:26px;letter-spacing:-.02em;margin:14px 0}h3{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+button,.btn{font-family:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:12px 16px;min-height:46px;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active,[role=button]:active{transform:scale(.98)}button:disabled{opacity:.5}
+.pri{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#fff;box-shadow:0 8px 20px -10px var(--acc)}.wa{background:#138a43;border-color:transparent;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;align-items:center}
+input,textarea,select{font:inherit;width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}.mut{color:var(--mut);font-size:13px}
+pre{white-space:pre-wrap;font:inherit;margin:6px 0}
+.paper{background:#fff;color:#111;border-radius:14px;padding:20px;box-shadow:var(--shadow);border-top:6px solid var(--acc)}.paper h3{color:#08754a}
+.plate{display:block;width:100%;max-width:300px;height:auto;margin:4px 0;border-radius:8px}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}.top img{width:46px;height:46px;border-radius:14px}.top b{display:block;font-size:18px;letter-spacing:-.01em}
+.hero{background:var(--hero);color:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hero b{display:block;font-size:28px;line-height:1.1}.hero span{font-size:12px;opacity:.72}
+.search{margin:16px 0 4px}
+.car{display:flex;gap:14px;align-items:center;cursor:pointer}.car .plate{width:128px;margin:0;flex:none}.car div{min-width:0;flex:1}.car b{display:block}.car i{font-style:normal;color:var(--mut);font-size:24px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.nav button{flex:1;max-width:130px;border:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;font-size:11px;color:var(--mut)}
+.nav button.on{color:var(--acc)}.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav #add span{width:50px;height:50px;border-radius:17px;margin-top:-24px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 10px 22px -8px var(--acc)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheet>div{background:var(--card);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:8px;max-height:85vh;overflow:auto}
+.sheet button{text-align:left;box-shadow:none}.sheet .dg{color:#ef4444}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft)}
+.s-scan{color:#3b82f6}.s-retour{color:#d97706}.s-efface{color:#16a34a}.s-revenu{color:#ef4444}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.kv:last-of-type{border:0}.kv span:last-child{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.login{min-height:80vh;display:flex;flex-direction:column;justify-content:center}.login>img{width:76px;height:76px;border-radius:22px;margin:0 auto;box-shadow:var(--shadow)}.login h1{text-align:center;margin-bottom:2px}.login>p{text-align:center;margin-top:0}.login button{width:100%;margin-top:6px}
 html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
 button,.btn,[role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.nav{left:14px;right:14px;bottom:max(10px,env(safe-area-inset-bottom));max-width:612px;margin:auto;border:1px solid var(--line);border-radius:30px;padding:6px;box-shadow:0 12px 30px -12px rgba(16,24,40,.28)}
+.nav button{border-radius:24px;padding:8px 2px}.nav button.on{background:var(--tint)}.nav #add span{width:30px;height:30px;border-radius:10px;margin:-3px 0;box-shadow:none}.nav #add{color:var(--acc)}
+.pri{border-radius:999px;box-shadow:none;background:var(--acc)}.wa{border-radius:999px;background:var(--acc)}
+.brand{display:flex;justify-content:space-between;align-items:center}.brand b{color:var(--acc);font-size:22px;letter-spacing:-.02em}.avatar{width:42px;height:42px;border-radius:50%;background:var(--tint);color:var(--acc);display:grid;place-items:center;font-weight:700}
+.hello{font-size:24px;margin:20px 0 2px}.sub{margin:0 0 16px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}.tile svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile span{display:block;font-size:12px;color:var(--mut);margin-top:10px}.tile b{display:block;font-size:18px;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;margin:12px 0 2px}.chips button{min-height:38px;padding:8px 16px;font-size:14px}.chips button.on{border-color:var(--fg)}
+.car{display:block;position:relative;padding:18px}.car .top2{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}.car b{font-size:19px;margin:8px 0 0}.car .plate{width:190px;margin:12px 0 0}.car i{position:absolute;right:18px;bottom:14px}
+.dark{background:#232a35;color:#fff;border-radius:20px;padding:20px;margin:12px 0}.dark h2{margin:0;font-size:24px;letter-spacing:-.01em}.dark .plate{margin:14px 0 0;width:230px}.dark p{margin:2px 0 0;opacity:.72}
+.hello-login{background:#fff;margin:-16px -16px 24px;padding:56px 16px 28px;border-radius:0 0 50% 50%/0 0 48px 48px;text-align:center}.hello-login img{width:84px;height:84px;border-radius:24px}.hello-login b{display:block;font-size:24px;color:var(--acc);margin-top:10px}
+.login h1{font-size:26px;line-height:1.25}
 </style>
 </head>
 <body>
@@ -62,18 +91,18 @@ function plateImg(p){
  x.beginPath();[150,640,840].forEach(v=>{x.moveTo(v,4);x.lineTo(v,216)});x.moveTo(668,116);x.lineTo(812,116);x.stroke();
  x.fillStyle="#111";x.textAlign="center";x.textBaseline="middle";
  const t=(s,px,cx,cy,w)=>{x.font="bold "+px+"px Arial, sans-serif";x.fillText(s,cx,cy,w)};
- t("MA",70,78,114,120);t(m[1],140,395,116,460);t(LET[lat],84,740,58,170);t(lat,84,740,168,170);t(m[3],140,940,116,180);
+ t("MA",70,78,114,120);t(m[1],140,395,116,460);t(LET[lat],70,740,66,170);t(lat,84,740,168,170);t(m[3],140,940,116,180);
  return c.toDataURL("image/png");
 }
 const plateHTML=p=>{const u=plateImg(p);return u?`<img class="plate" src="${u}" alt="${esc(p)}">`:`<b>${esc(p)}</b>`};
 const LOGO=(()=>{const c=document.createElement("canvas");c.width=c.height=240;const x=c.getContext("2d");
- x.fillStyle="#c2410c";x.beginPath();x.arc(120,120,118,0,7);x.fill();x.fillStyle="#fff";x.beginPath();[[48,140],[62,112],[85,108],[103,80],[152,80],[176,108],[196,118],[196,140]].forEach(([a,b])=>x.lineTo(a,b));x.fill();
- for(const a of [80,164]){x.fillStyle="#c2410c";x.beginPath();x.arc(a,142,22,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(a,142,14,0,7);x.fill()}
+ x.fillStyle="#08754a";x.fillRect(0,0,240,240);x.fillStyle="#fff";x.beginPath();[[48,140],[62,112],[85,108],[103,80],[152,80],[176,108],[196,118],[196,140]].forEach(([a,b])=>x.lineTo(a,b));x.fill();
+ for(const a of [80,164]){x.fillStyle="#08754a";x.beginPath();x.arc(a,142,22,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(a,142,14,0,7);x.fill()}
  x.strokeStyle="#fff";x.lineWidth=7;x.beginPath();[[48,190],[92,190],[106,170],[124,208],[138,190],[192,190]].forEach(([a,b])=>x.lineTo(a,b));x.stroke();return c.toDataURL()})();
 function qr(el,id){if(window.QRCode)new QRCode(el,{text:location.origin+location.pathname+"#car/"+id,width:400,height:400,correctLevel:QRCode.CorrectLevel.M})}
 
 function login(msg){
- app.innerHTML=`<h1>Car Diagnostic Safi</h1><form id="f"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" required><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required><p style="color:#dc2626">${esc(msg)}</p><button class="pri">Se connecter</button></form>`;
+ app.innerHTML=`<div class="login"><div class="hello-login"><img src="${LOGO}" alt="Logo"><b>Car Diagnostic Safi</b></div><h1>Votre garage,<br>bien organisé</h1><form id="f"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" required><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" required><p style="color:#dc2626">${esc(msg)}</p><button class="pri">Se connecter</button></form></div>`;
  $("f").onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)login(error.message==="Invalid login credentials"?"E-mail ou mot de passe incorrect.":"Connexion impossible : "+error.message);else start()};
 }
 async function start(){
@@ -102,14 +131,24 @@ async function route(){
 }
 function home(cars){
  const admin=me.role==="admin";
- app.innerHTML=`<div class="row"><img src="${LOGO}" width="52" height="52" alt="Logo"><div><h1 style="margin:0">${esc(co.name)}</h1><div class="mut">${esc(me.name)} · ${admin?"Administrateur":"Employé"}</div></div></div>
- <div class="row"><button class="pri" id="add">+ Nouvelle voiture</button><button id="gal">📷 Photos</button>${admin?`<button id="st">Employés</button><button id="lg">Activité</button><button id="coe">Entreprise</button><button id="ex">Exporter</button><button id="dm">Créer 4 exemples</button><button id="dx">Supprimer les exemples</button>`:""}<button id="out">Déconnexion</button></div>
- <input id="s" placeholder="Chercher : matricule, nom, VIN, téléphone"><div id="l"></div>`;
+ const ic=d=>`<svg viewBox="0 0 24 24">${d}</svg>`,day=new Date().toDateString(),mo=day.slice(4,7)+day.slice(-4);
+ const since=f=>cars.filter(c=>f(new Date(c.created_at||0).toDateString())).length;
+ const today=since(d=>d===day),month=since(d=>d.slice(4,7)+d.slice(-4)===mo);
+ const tile=(i,l,v)=>`<div class="tile">${ic(i)}<span>${l}</span><b>${v}</b></div>`;
+ app.innerHTML=`<div class="brand"><b>${esc(co.name)}</b><div class="avatar">${esc((me.name||"?")[0].toUpperCase())}</div></div>
+ <h1 class="hello">Bonjour, ${esc(me.name)}.</h1><p class="sub">${admin?"Administrateur":"Employé"} · voici l'activité de votre atelier.</p>
+ <div class="tiles">${tile('<path d="M5 17h14M5 17v2M19 17v2M3 17v-4l2-6h14l2 6v4zM3 12h18"/>',"Voitures",cars.length)}${tile('<path d="M3 12h4l3-7 4 14 3-7h4"/>',"Aujourd'hui",today)}${tile('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',"Ce mois",month)}</div>
+ <input id="s" class="search" placeholder="Chercher : matricule, nom, VIN, téléphone">
+ <div class="chips"><button class="on" data-f="">Toutes</button><button data-f="day">Aujourd'hui</button><button data-f="month">Ce mois</button></div><div id="l"></div>
+ <nav class="nav"><button class="on" id="hm">${ic('<path d="M5 17h14M5 17v2M19 17v2M3 17v-4l2-6h14l2 6v4zM3 12h18"/>')}Voitures</button><button id="gal">${ic('<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>')}Photos</button><button id="add"><span>${ic('<path d="M12 5v14M5 12h14"/>')}</span>Nouvelle</button>${admin?`<button id="st">${ic('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 7M18 14c2 1 3 3 3 6"/>')}Équipe</button>`:""}<button id="more">${ic('<path d="M4 7h16M4 12h16M4 17h16"/>')}Plus</button></nav>
+ <div class="sheet" id="sh" hidden><div>${admin?`<button id="lg">Activité des employés</button><button id="coe">Mon entreprise</button><button id="ex">Exporter les données</button><button id="dm">Créer 4 exemples</button><button id="dx">Supprimer les exemples</button>`:""}<button id="out" class="dg">Déconnexion</button></div></div>`;
+ $("hm").onclick=()=>scrollTo({top:0,behavior:"smooth"});$("more").onclick=()=>$("sh").hidden=false;$("sh").onclick=e=>{if(e.target.closest("button")||e.target===$("sh"))$("sh").hidden=true};
  $("add").onclick=()=>go("new");$("gal").onclick=()=>go("photos");$("out").onclick=async()=>{await sb.auth.signOut();me=null;login()};
  if(admin){$("dm").onclick=()=>makeDemo($("dm"));$("dx").onclick=()=>dropDemo($("dx"));$("st").onclick=()=>go("staff");$("lg").onclick=()=>go("log");$("coe").onclick=()=>go("company");
   $("ex").onclick=async()=>{try{const d={cars:await q(sb.from("cars").select("*")),visits:await q(sb.from("visits").select("*"))};send(new File([JSON.stringify(d)],"export-"+new Date().toISOString().slice(0,10)+".json",{type:"application/json"}))}catch(e){fail(e)}}}
- const items=()=>{const k=$("s").value.toLowerCase();$("l").innerHTML=cars.filter(c=>CAR.map(([f])=>c[f]).join(" ").toLowerCase().includes(k)).map(c=>`<div class="card" data-id="${c.id}" role="button">${plateHTML(c.plate)}<div>${esc(c.make)} ${esc(c.model)} · ${esc(c.owner)}</div><div class="mut">Ajoutée par ${esc(who(c.created_by))}</div></div>`).join("")||`<p class="mut">Aucune voiture.</p>`;all("[data-id]").forEach(e=>e.onclick=()=>go("car/"+e.dataset.id))};
- $("s").oninput=items;items();
+ let flt="";const inF=c=>{const d=new Date(c.created_at||0).toDateString();return !flt||(flt==="day"?d===day:d.slice(4,7)+d.slice(-4)===mo)};
+ const items=()=>{const k=$("s").value.toLowerCase();$("l").innerHTML=cars.filter(c=>inF(c)&&CAR.map(([f])=>c[f]).join(" ").toLowerCase().includes(k)).map(c=>`<div class="card car" data-id="${c.id}" role="button"><div class="top2"><span>${esc(c.year)||""}</span><span>Ajoutée par ${esc(who(c.created_by))}</span></div><b>${esc(c.make)} ${esc(c.model)}</b><span class="mut">${esc(c.owner)}</span>${plateHTML(c.plate)}<i>›</i></div>`).join("")||`<p class="mut">Aucune voiture.</p>`;all("[data-id]").forEach(e=>e.onclick=()=>go("car/"+e.dataset.id))};
+ $("s").oninput=items;all("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;all("[data-f]").forEach(x=>x.className=x===b?"on":"");items()});items();
 }
 async function gallery(n){
  app.innerHTML=`<button id="b">← Liste</button><h1>Photos</h1><input id="s" placeholder="Chercher : matricule, nom, VIN"><div id="l"><p class="mut">Chargement…</p></div><button id="more" hidden>Voir plus</button>`;
@@ -243,9 +282,11 @@ async function staff(){
 }
 function coForm(){form("Mon entreprise",inputs(CO,co),async()=>{const d=values(CO);await q(sb.from("company").update(d).eq("id",1));co={...co,...d};go("")},"")}
 async function car(c,vs,n){
- app.innerHTML=`<button id="b">← Liste</button><div class="card">${plateHTML(c.plate)}${CAR.map(([k,l])=>`<div><span class="mut">${l} :</span> ${esc(c[k])}</div>`).join("")}<div class="mut">Créée par ${esc(who(c.created_by))}, ${esc(fmt(c.created_at))}<br>Modifiée par ${esc(who(c.updated_by))}, ${esc(fmt(c.updated_at))}</div><div class="row" id="ph"></div><div class="row"><button id="ed">Modifier</button></div></div>
+ app.innerHTML=`<button id="b">← Liste</button><div class="dark"><h2>${esc(c.make)} ${esc(c.model)||"Véhicule"}</h2><p>${esc(c.year)}</p>${plateHTML(c.plate)}</div>
+ <div class="tiles">${[['<path d="M4 18a9 9 0 1116 0M12 14l4-4"/>',"Kilométrage",vs.at(-1)?.km||"—"],['<path d="M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3l9-9z"/>',"Visites",vs.length],['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16"/>',"Dernière",vs.length?new Date(vs.at(-1).created_at).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):"—"]].map(([i,l,v])=>`<div class="tile"><svg viewBox="0 0 24 24">${i}</svg><span>${l}</span><b>${esc(v)}</b></div>`).join("")}</div>
+ <div class="card">${CAR.filter(([k])=>!["make","model","year","plate"].includes(k)).map(([k,l])=>`<div class="kv"><span class="mut">${l}</span><span>${esc(c[k])||"—"}</span></div>`).join("")}<div class="mut">Créée par ${esc(who(c.created_by))}, ${esc(fmt(c.created_at))}<br>Modifiée par ${esc(who(c.updated_by))}, ${esc(fmt(c.updated_at))}</div><div class="row" id="ph"></div><div class="row"><button id="ed">Modifier</button></div></div>
  <button class="pri" id="nv">+ Nouvelle visite</button>
- ${[...vs].reverse().map(v=>`<div class="card"><b>${esc(fmt(v.created_at))}</b><div class="mut">${esc(ST[v.status])} · ${esc(v.price)} DH<br>Fait par ${esc(who(v.created_by))} · dernière modification : ${esc(who(v.updated_by))}</div><pre>${esc(v.codes)}</pre><div data-d="${v.id}"></div><div class="row"><button data-e="${v.id}">Mettre à jour</button><button class="pri" data-v="${v.id}">Aperçu</button></div></div>`).join("")}
+ ${[...vs].reverse().map(v=>`<div class="card"><b>${esc(fmt(v.created_at))}</b><div style="margin:6px 0"><span class="badge s-${v.status}">${esc(ST[v.status])}</span> <span class="badge">${esc(v.price)} DH</span></div><div class="mut">Fait par ${esc(who(v.created_by))} · dernière modification : ${esc(who(v.updated_by))}</div><pre>${esc(v.codes)}</pre><div data-d="${v.id}"></div><div class="row"><button data-e="${v.id}">Mettre à jour</button><button class="pri" data-v="${v.id}">Aperçu</button></div></div>`).join("")}
  <div class="card"><b>QR de cette voiture</b><div id="qr" style="max-width:200px;background:#fff;padding:8px"></div></div><div id="hist"></div>`;
  $("b").onclick=()=>go("");$("ed").onclick=()=>go("edit/"+c.id);$("nv").onclick=()=>go("visit/"+c.id);
  all("[data-e]").forEach(b=>b.onclick=()=>go(`visit/${c.id}/${b.dataset.e}`));all("[data-v]").forEach(b=>b.onclick=()=>go(`view/${c.id}/${b.dataset.v}`));

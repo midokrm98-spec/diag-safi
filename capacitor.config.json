@@ -1,2 +1,2 @@
 { "appId": "ma.diagsafi.app", "appName": "Diag Safi", "webDir": "www",
-  "android": { "adjustMarginsForEdgeToEdge": "auto", "backgroundColor": "#11151b" } }
+  "android": { "adjustMarginsForEdgeToEdge": "auto", "backgroundColor": "#f6f7f8" } }

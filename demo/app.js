@@ -51,7 +51,21 @@ function art(body,color){const s=SHAPE[body]||SHAPE.hatchback,c=COLORS[color]||"
 <path d="M368 114L381 115L380 122L366 120Z" fill="#111418"/>
 <path d="M21 ${body==="van"?70:88}L34 ${body==="van"?70:90}L31 ${body==="van"?100:104}L20 ${body==="van"?102:104}Z" fill="#d5222c" stroke="#7d0f16"/>
 ${wheel(92)}${wheel(308)}</svg>`;}
-const pic=v=>v.photos?.length?`<img class="art photo" src="${v.photos.at(-1)}" alt="Photo ${esc(v.make)} ${esc(v.model)}">`:art(v.body,v.color);
+const stockOf=v=>PHOTOS[norm(v.make+v.model)]||v.stock||null;
+const pic=v=>{const src=v.photos?.length?v.photos.at(-1):stockOf(v)?.src;return src?`<img class="art photo" src="${esc(src)}" alt="Photo ${esc(v.make)} ${esc(v.model)}">`:art(v.body,v.color)};
+const caption=v=>{if(v.photos?.length)return"Photo du véhicule";const s=stockOf(v);return s?`Photo du modèle (la couleur et la finition peuvent différer) · ${esc(s.credit)}, Wikimedia Commons`:`Illustration générique à la couleur actuelle (pas de photo disponible pour ce modèle).`};
+/* For a model added by the user: look up a real photo online (free licences only). */
+const tried=new Set();
+async function findPhoto(v){
+ if(v.photos?.length||stockOf(v)||tried.has(v.id))return;tried.add(v.id);
+ try{const q=new URLSearchParams({action:"query",format:"json",origin:"*",generator:"search",gsrnamespace:6,gsrlimit:20,gsrsearch:`${v.make} ${v.model} ${v.year||""} filetype:bitmap`,prop:"imageinfo",iiprop:"url|size|mime|extmetadata",iiurlwidth:960});
+  let j=await(await fetch("https://commons.wikimedia.org/w/api.php?"+q)).json();
+  if(!j.query){q.set("gsrsearch",`${v.make} ${v.model} filetype:bitmap`);j=await(await fetch("https://commons.wikimedia.org/w/api.php?"+q)).json()}
+  const hit=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).find(p=>{const i=p.imageinfo[0];return i.mime==="image/jpeg"&&i.width/i.height>1.25&&i.width/i.height<2.1&&/^(CC BY|CC0|Public domain)/i.test(i.extmetadata?.LicenseShortName?.value||"")&&!/rear|interior|engine|logo|cockpit|heck/i.test(p.title)});
+  if(!hit)return;const i=hit.imageinfo[0],m=i.extmetadata,author=(new DOMParser().parseFromString(m.Artist?.value||"","text/html").body.textContent||"").trim().slice(0,60);
+  v.stock={src:i.thumburl,credit:`${author||"Wikimedia Commons"} · ${m.LicenseShortName.value}`};save();if(view[0]==="car"&&view[1]===v.id)render();
+ }catch(e){console.warn("photo",e)}
+}
 
 function seed(){
  const cu=[["Ahmed Alami","0600-000101"],["Sara Idrissi","0600-000102"],["Youssef Tazi","0600-000103"],["Fatima Zahra Bennani","0600-000104"],["Omar Chraibi","0600-000105"],["Khadija Amrani","0600-000106"],["Mehdi Ouazzani","0600-000107"],["Nadia Fassi","0600-000108"],["Rachid Berrada","0600-000109"],["Hind Lahlou","0600-000110"]].map((c,i)=>({id:"c"+(i+1),name:c[0],phone:c[1],city:"Safi",note:""}));
@@ -116,8 +130,8 @@ const V={
   return head(esc(c.name),"clients",`<button data-go="clientForm:${id}">Modifier</button>`)+`<div class="card"><div class="kv"><span class="mut">Téléphone</span><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div><div class="kv"><span class="mut">Ville</span><span>${esc(c.city)||"—"}</span></div><div class="kv"><span class="mut">Note</span><span>${esc(c.note)||"—"}</span></div></div><h3>Véhicules</h3><div class="grid">${cars.map(carCard).join("")||none("Aucun véhicule.")}</div><button class="pri" data-go="carForm::${id}">+ Ajouter un véhicule</button><h3>Historique des services</h3><div class="grid">${rs.map(repRow).join("")||none("Aucun service.")}</div>`},
  clientForm(id){const c=id?by("customers",id):{city:"Safi"};setTimeout(()=>onSubmit(d=>{if(id)Object.assign(c,d);else{id="c"+uid();D.customers.push({id,...d})}log("Client enregistré : "+d.name);save();go("client",id)}));
   return head(id?"Modifier le client":"Nouveau client","clients")+`<form id="form" class="card">${F("name","Nom complet",c.name,{req:1})}${F("phone","Téléphone",c.phone,{req:1,type:"tel"})}${F("city","Ville",c.city)}${F("note","Note",c.note,{area:1})}<button class="pri wide">Enregistrer</button></form>`},
- car(id){const v=by("cars",id),c=by("customers",v.cid),rs=D.repairs.filter(r=>r.vid===id).reverse(),kv=(a,b)=>`<div class="kv"><span class="mut">${a}</span><span>${esc(b)||"—"}</span></div>`;
-  return head(`${esc(v.make)} ${esc(v.model)}`,"cars",`<button data-go="carForm:${id}">Modifier</button>`)+`<section class="hero">${pic(v)}<span class="plate">${esc(v.plate)}</span><small>${v.photos.length?"Photo du véhicule":`Illustration générique (${esc(BODIES[v.body]||"")}) à la couleur actuelle. Elle ne représente pas le modèle ni la finition exacts.`}</small></section>
+ car(id){setTimeout(()=>findPhoto(by("cars",id)));const v=by("cars",id),c=by("customers",v.cid),rs=D.repairs.filter(r=>r.vid===id).reverse(),kv=(a,b)=>`<div class="kv"><span class="mut">${a}</span><span>${esc(b)||"—"}</span></div>`;
+  return head(`${esc(v.make)} ${esc(v.model)}`,"cars",`<button data-go="carForm:${id}">Modifier</button>`)+`<section class="hero">${pic(v)}<span class="plate">${esc(v.plate)}</span><small>${caption(v)}</small></section>
   <div class="card">${kv("Année",v.year)}${kv("Génération",v.gen)}${kv("Motorisation",v.engine)}${kv("Carburant",v.fuel)}${kv("VIN / châssis",v.vin)}${kv("1re mise en circulation",v.first?fd(v.first):"")}${kv("Couleur d'origine",v.factory)}${kv("Couleur actuelle",v.color)}${kv("Peinture / covering",v.wrap)}<div class="kv"><span class="mut">Propriétaire</span><button class="link" data-go="client:${c.id}">${esc(c.name)}</button></div></div>
   ${v.photos.length?`<div class="shots">${v.photos.map(p=>`<img src="${p}" alt="Photo du véhicule">`).join("")}</div>`:""}
   <button class="pri wide" data-go="repairForm::${id}">+ Ouvrir une réparation</button><h3>Historique du véhicule</h3>${rs.map(r=>`<button class="card tl" data-go="repair:${r.id}"><b>${fd(r.date)} · ${esc(r.km)} km</b>${badge(r.status)}<span>${esc(r.work||r.complaint)}</span>${r.parts.length?`<span class="mut">Pièces : ${r.parts.map(p=>`${p.q}× ${esc(p.name)}`).join(", ")}</span>`:""}</button>`).join("")||none("Première visite.")}`},
@@ -153,7 +167,7 @@ const V={
    $("#emp").onsubmit=e=>{e.preventDefault();const d=vals(e.target);D.staff.push({id:"e"+uid(),active:true,...d});log("Employé ajouté : "+d.name);save();render()}});
   return head("Plus","")+(boss()?`<h3>Mon garage</h3><form id="form" class="card">${F("name","Nom du garage",D.garage.name,{req:1})}${F("city","Ville / adresse",D.garage.city)}${F("phone","Téléphone",D.garage.phone)}<label for="lg">Logo</label><input id="lg" type="file" accept="image/*">${D.garage.logo?logo():""}<button class="pri wide">Enregistrer</button></form>
   <h3>Équipe</h3><div class="card">${D.staff.map(s=>`<div class="kv"><span>${esc(s.name)}<br><small class="mut">${s.role}${s.active?"":" · bloqué"}</small></span>${s.id==="e1"?"":`<button data-act="block:${s.id}">${s.active?"Bloquer":"Réactiver"}</button>`}</div>`).join("")}<form id="emp">${F("name","Nouvel employé","",{req:1})}${F("role","Rôle","Mécanicien",{opts:["Mécanicien","Gérant"]})}<button class="pri wide">Ajouter</button></form><p class="mut">Démo : les profils n'ont pas de mot de passe. L'application réelle utilise une connexion sécurisée.</p></div>
-  <h3>Journal d'activité</h3><div class="card">${D.log.slice(0,30).map(l=>`<div class="kv"><span>${esc(l.what)}</span><span class="mut">${esc(l.who)}</span></div>`).join("")}</div><button class="wide" data-act="reset">Réinitialiser la démo</button>`:"")+`<button class="wide" data-act="out">Changer de profil</button><p class="mut">Liste des marques et modèles : VehiclesDB (vehiclesdb.com), licence CC BY 4.0, extrait adapté. Illustrations : dessins génériques originaux.</p>`}
+  <h3>Journal d'activité</h3><div class="card">${D.log.slice(0,30).map(l=>`<div class="kv"><span>${esc(l.what)}</span><span class="mut">${esc(l.who)}</span></div>`).join("")}</div><button class="wide" data-act="reset">Réinitialiser la démo</button>`:"")+`<button class="wide" data-act="out">Changer de profil</button><p class="mut">Liste des marques et modèles : VehiclesDB (vehiclesdb.com), licence CC BY 4.0, extrait adapté. </p>${Object.values(PHOTOS).length?`<h3>Crédits photos (Wikimedia Commons)</h3><div class="card">${Object.values(PHOTOS).map(p=>`<div class="kv col"><span>${esc(p.title.replace("File:",""))}</span><span class="mut">${esc(p.credit)}</span></div>`).join("")}</div>`:""}`}
 };
 
 /* ---------- PDF ---------- */

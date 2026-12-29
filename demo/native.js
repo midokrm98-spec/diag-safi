@@ -12,7 +12,7 @@ App.addListener("backButton", () => { if (!window.goBack?.()) App.minimizeApp();
 let worker;
 window.ocr = async (canvas, chars) => {
   const base = new URL("vendor/", location.href).href;
-  worker ||= window.Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "core", langPath: base + "lang", workerBlobURL: false })
+  worker ||= window.Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "core", langPath: base + "lang", workerBlobURL: false, gzip: false, cacheMethod: "none" })
     .catch((e) => { worker = null; throw e; });
   const w = await worker;
   let text = "";

@@ -8,3 +8,17 @@ window.nativePDF = async (blob, name) => {
   try { await Share.share({ files: [uri] }); } catch (e) { if (!/cancel/i.test(e?.message || "")) throw e; }
 };
 App.addListener("backButton", () => { if (!window.goBack?.()) App.minimizeApp(); });
+
+let worker;
+window.ocr = async (canvas, chars) => {
+  const base = new URL("vendor/", location.href).href;
+  worker ||= window.Tesseract.createWorker("eng", 1, { workerPath: base + "worker.min.js", corePath: base + "core", langPath: base + "lang", workerBlobURL: false })
+    .catch((e) => { worker = null; throw e; });
+  const w = await worker;
+  let text = "";
+  for (const psm of ["3", "6"]) { // automatic layout, then single block
+    await w.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: chars });
+    text += (await w.recognize(canvas)).data.text + "\n";
+  }
+  return text;
+};

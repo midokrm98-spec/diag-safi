@@ -1,0 +1,43 @@
+name: Build demo APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["demo/**", ".github/workflows/demo.yml"]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - name: Demo files and separate app identity
+        run: |
+          node demo/build.mjs
+          npx cap sync android
+          sed -i 's/applicationId "ma.diagsafi.app"/applicationId "ma.diagsafi.demo"/' android/app/build.gradle
+          sed -i 's|>Diag Safi<|>Diag Safi Démo<|' android/app/src/main/res/values/strings.xml
+          grep -q ma.diagsafi.demo android/app/build.gradle
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Build
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: sh gradlew assembleRelease
+      - name: Publish under the fixed "demo" release (the main app stays "latest")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk diag-safi-demo.apk
+          gh release view demo >/dev/null 2>&1 || gh release create demo --title "Diag Safi Démo" --notes "Application de démonstration (données fictives)" --latest=false
+          gh release upload demo diag-safi-demo.apk --clobber

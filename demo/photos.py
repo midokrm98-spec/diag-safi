@@ -4,18 +4,9 @@ import base64, html, json, re, time, urllib.parse, urllib.request
 UA = {"User-Agent": "DiagSafiDemo/1.0 (https://github.com/midokrm98-spec/diag-safi)"}
 # app key (make+model) -> searches, most precise first (generation of the sample car)
 CARS = {
-    "dacialogan": ["Dacia Logan II facelift", "Dacia Logan II"],
-    "daciasandero": ["Dacia Sandero III", "Dacia Sandero 2021"],
-    "renaultclio": ["Renault Clio V", "Renault Clio 2019"],
-    "peugeot208": ["Peugeot 208 facelift 2016", "Peugeot 208"],
-    "volkswagengolf": ["Volkswagen Golf VIII", "VW Golf 8"],
-    "hyundaitucson": ["Hyundai Tucson NX4", "Hyundai Tucson 2021"],
-    "daciaduster": ["Dacia Duster facelift 2017", "Dacia Duster"],
-    "toyotahilux": ["Toyota Hilux 2016 double cab", "Toyota Hilux"],
-    "citroenberlingo": ["Citroën Berlingo III 2019", "Citroën Berlingo"],
-    "fiat500": ["Fiat 500 2015", "Fiat 500 2007"],
-    "mercedesbenzcclass": ["Mercedes-Benz W205 sedan", "Mercedes-Benz C-Klasse W205"],
-    "kiasportage": ["Kia Sportage QL", "Kia Sportage 2019"],
+    "renaultclio": ["Renault Clio V front", "Renault Clio 2020", "Renault Clio TCe 2019"],
+    "volkswagengolf": ["Volkswagen Golf VIII front", "Volkswagen Golf Mk8", "VW Golf VIII 2020"],
+    "toyotahilux": ["Toyota Hilux 2017 front", "Toyota Hilux Revo double cab", "Toyota Hilux Invincible 2016"],
 }
 BAD = re.compile(r"rear|interior|innen|heck|engine|motor|cockpit|dashboard|logo|badge|police|crash|wreck|taxi|rally|race|tuning|concept|wheel|detail|boot|trunk|seat ", re.I)
 
@@ -58,16 +49,16 @@ def find(query):
 cand = {}
 for key, queries in CARS.items():
     seen = {}
-    for query in [queries[-1] + " front", *queries]:
+    for query in queries:
         try:
             for h in find(query):
                 seen.setdefault(h[3], h)
         except Exception as e:
             print("FAILED", key, e)
-        if len(seen) >= 8:
+        if len(seen) >= 16:
             break
     cand[key] = []
-    for _, _, url, title, credit, page in list(seen.values())[:8]:
+    for _, _, url, title, credit, page in list(seen.values())[:16]:
         try:
             small = re.sub(r"/960px-", "/330px-", url)
             time.sleep(1.5)

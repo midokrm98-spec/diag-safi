@@ -14,3 +14,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload demo candidates.json --clobber
+ 

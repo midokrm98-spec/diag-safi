@@ -31,9 +31,17 @@ def get(url):
 def find(query):
     q = urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 30,
         "gsrsearch": query + " filetype:bitmap", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 960})
-    pages = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q)).get("query", {}).get("pages", {})
+    for wait in (2, 20, 40):
+        time.sleep(wait)
+        j = json.loads(get("https://commons.wikimedia.org/w/api.php?" + q))
+        if "error" not in j:
+            break
+        print("API", j["error"].get("code"))
+    pages = j.get("query", {}).get("pages", {})
     best = []
     for p in sorted(pages.values(), key=lambda x: x["index"]):
+        if "imageinfo" not in p:
+            continue
         i = p["imageinfo"][0]; m = i.get("extmetadata", {})
         lic = m.get("LicenseShortName", {}).get("value", "")
         ratio = i["width"] / max(i["height"], 1)
@@ -44,20 +52,27 @@ def find(query):
         front = bool(re.search(r"front|vorne|\(1\)", p["title"], re.I))
         author = html.unescape(re.sub("<[^>]+>", "", m.get("Artist", {}).get("value", ""))).strip()[:60]
         best.append((not front, p["index"], i["thumburl"], p["title"], f"{author or 'Wikimedia Commons'} · {lic}", i["descriptionurl"]))
-    return min(best) if best else None
+    return sorted(best)
 
-out = {}
+# Temporary: collect several candidates per car so one can be chosen by eye
+cand = {}
 for key, queries in CARS.items():
-    try:
-        hit = next(filter(None, (find(q) for q in queries)), None)
-        if not hit:
-            print("NO PHOTO", key); continue
-        _, _, url, title, credit, page = hit
-        out[key] = {"src": "data:image/jpeg;base64," + base64.b64encode(get(url)).decode(), "credit": credit, "title": title, "page": page}
-        print(key, "->", title, "|", credit)
-        time.sleep(1)
-    except Exception as e:
-        print("FAILED", key, e)
-json.dump(out, open("demo/photos.json", "w"))
-print(len(out), "photos")
-assert out, "no photo downloaded"
+    seen = {}
+    for query in [queries[-1] + " front", *queries]:
+        try:
+            for h in find(query):
+                seen.setdefault(h[3], h)
+        except Exception as e:
+            print("FAILED", key, e)
+        if len(seen) >= 8:
+            break
+    cand[key] = []
+    for _, _, url, title, credit, page in list(seen.values())[:8]:
+        try:
+            small = re.sub(r"/960px-", "/330px-", url)
+            time.sleep(1.5)
+            cand[key].append({"title": title, "credit": credit, "img": base64.b64encode(get(small)).decode()})
+        except Exception as e:
+            print("FAILED", key, title, e)
+    print(key, len(cand[key]))
+json.dump(cand, open("candidates.json", "w"))

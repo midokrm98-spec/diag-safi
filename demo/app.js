@@ -69,7 +69,7 @@ async function findPhoto(v){
 
 function seed(){
  const cu=[["Ahmed Alami","0600-000101"],["Sara Idrissi","0600-000102"],["Youssef Tazi","0600-000103"],["Fatima Zahra Bennani","0600-000104"],["Omar Chraibi","0600-000105"],["Khadija Amrani","0600-000106"],["Mehdi Ouazzani","0600-000107"],["Nadia Fassi","0600-000108"],["Rachid Berrada","0600-000109"],["Hind Lahlou","0600-000110"]].map((c,i)=>({id:"c"+(i+1),name:c[0],phone:c[1],city:"Safi",note:""}));
- const cars=[["c1","Dacia","Logan","sedan",2016,"1.5 dCi","Blanc","12345-A-6"],["c1","Dacia","Sandero","hatchback",2021,"1.0 TCe","Rouge","23456-B-8"],["c2","Renault","Clio","hatchback",2019,"1.5 dCi","Bleu","34567-D-1"],["c3","Peugeot","208","hatchback",2018,"1.2 PureTech","Gris","45678-A-40"],["c4","Volkswagen","Golf","hatchback",2020,"2.0 TSI","Violet","56789-H-6"],["c5","Hyundai","Tucson","suv",2022,"1.6 CRDi","Noir","67890-E-1"],["c6","Dacia","Duster","suv",2017,"1.5 dCi","Orange","11223-B-6"],["c7","Toyota","Hilux","pickup",2015,"2.5 D-4D","Argent","22334-A-8"],["c7","Citroën","Berlingo","mpv",2019,"1.6 HDi","Blanc","33445-D-6"],["c8","Fiat","500","hatchback",2020,"1.2","Jaune","44556-H-1"],["c9","Mercedes-Benz","C-Class","sedan",2014,"2.2 CDI","Argent","55667-A-6"],["c10","Kia","Sportage","suv",2021,"1.6 CRDi","Vert","66778-B-40"]]
+ const cars=[["c1","Dacia","Logan","sedan",2017,"1.5 dCi","Noir","12345-A-6"],["c1","Dacia","Sandero","hatchback",2021,"1.0 TCe","Rouge","23456-B-8"],["c2","Renault","Clio","hatchback",2019,"1.5 dCi","Bleu","34567-D-1"],["c3","Peugeot","208","hatchback",2018,"1.2 PureTech","Argent","45678-A-40"],["c4","Volkswagen","Golf","hatchback",2020,"1.5 TSI","Argent","56789-H-6"],["c5","Hyundai","Tucson","suv",2022,"1.6 CRDi","Gris","67890-E-1"],["c6","Dacia","Duster","suv",2018,"1.5 dCi","Orange","11223-B-6"],["c7","Toyota","Hilux","pickup",2017,"2.4 D-4D","Argent","22334-A-8"],["c7","Citroën","Berlingo","mpv",2019,"1.6 HDi","Blanc","33445-D-6"],["c8","Fiat","500","hatchback",2020,"1.2","Blanc","44556-H-1"],["c9","Mercedes-Benz","C-Class","sedan",2014,"2.2 CDI","Blanc","55667-A-6"],["c10","Kia","Sportage","suv",2021,"1.6 CRDi","Marron","66778-B-40"]]
   .map((v,i)=>({id:"v"+(i+1),cid:v[0],make:v[1],model:v[2],body:v[3],year:v[4],gen:"",engine:v[5],fuel:/dCi|CRDi|HDi|CDI|D-4D/.test(v[5])?"Diesel":"Essence",color:v[6],factory:v[6],wrap:"Origine",plate:v[7],vin:"DEMO0000000000"+String(i+1).padStart(3,"0"),first:v[4]+"-03-15",photos:[]}));
  cars[4].factory="Blanc";cars[4].wrap="Film covering";
  const P=(id,ref,name,brand,sup,buy,sell,qty,min)=>({id,ref,name,brand,sup,buy,sell,qty,min});
@@ -79,7 +79,7 @@ function seed(){
  return{garage:{name:"Car Diagnostic Safi",city:"Safi, Maroc",phone:"",logo:""},customers:cu,cars,parts,repairs:rep,next:1008,
   staff:[{id:"e1",name:"Imad (gérant)",role:"Gérant",active:true},{id:"e2",name:"Youssef B.",role:"Mécanicien",active:true},{id:"e3",name:"Karim A.",role:"Mécanicien",active:true}],log:[{at:new Date(Date.now()-864e5).toISOString(),who:"Youssef B.",what:"Réparation R-1006 en attente de pièces"}]};
 }
-const KEY="diagsafi-demo-v1";
+const KEY="diagsafi-demo-v2";
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||seed();
 let me=null,view=["home"],term="",draft=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Mémoire du téléphone pleine : photo non conservée après fermeture.")}};

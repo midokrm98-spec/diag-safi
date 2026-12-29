@@ -14,20 +14,44 @@ const SCLS={"Ouverte":"b","En cours":"b","En attente de pièces":"w","Terminée"
 const done=r=>r.status==="Terminée"||r.status==="Livrée";
 const BODIES={hatchback:"Citadine / compacte",sedan:"Berline",suv:"SUV",wagon:"Break",mpv:"Monospace / ludospace",van:"Utilitaire",pickup:"Pick-up",coupe:"Coupé",convertible:"Cabriolet",roadster:"Roadster"};
 
-/* Generic, original side-view silhouettes. Never a specific model, never a plate. */
+/* Generic, original side-view drawings (not any real model), painted in the car's current colour. Never a plate. */
 const SHAPE={
- hatchback:["M14 92 L18 66 Q22 58 44 55 L78 32 Q84 28 96 28 L188 28 Q204 30 214 46 L224 62 Q238 66 240 76 L240 92 Z","M84 36 L60 55 L128 55 L128 35 Z M136 35 L136 55 L206 55 L192 36 Q188 35 182 35 Z"],
- sedan:["M8 92 L10 70 Q16 60 46 57 L84 34 Q90 31 100 31 L156 31 Q166 31 176 38 L202 56 L236 60 Q246 64 246 76 L246 92 Z","M90 39 L64 56 L124 56 L124 38 Z M132 38 L132 56 L188 56 L166 40 Q162 38 156 38 Z"],
- suv:["M14 92 L14 62 Q18 52 44 50 L74 22 Q80 18 92 18 L206 18 Q220 20 228 36 L238 60 Q242 66 242 74 L242 92 Z","M80 26 L58 50 L130 50 L130 26 Z M138 26 L138 50 L224 50 L214 30 Q210 26 202 26 Z"],
- wagon:["M10 92 L12 68 Q18 58 46 55 L82 32 Q88 29 98 29 L220 29 Q232 32 238 50 L244 66 L244 92 Z","M88 37 L64 54 L126 54 L126 36 Z M134 36 L134 54 L188 54 L188 36 Z M196 36 L196 54 L231 54 L225 39 Q222 36 216 36 Z"],
- mpv:["M14 92 L16 64 Q20 56 34 52 L76 18 Q82 14 94 14 L222 14 Q236 18 238 36 L242 68 L242 92 Z","M80 23 L48 52 L128 52 L128 23 Z M136 23 L136 52 L188 52 L188 23 Z M196 23 L196 52 L230 52 L228 30 Q226 23 218 23 Z"],
- van:["M14 92 L14 58 Q18 48 34 44 L58 14 Q64 10 76 10 L236 10 Q244 12 244 22 L244 92 Z","M64 19 L44 46 L100 46 L100 19 Z"],
- pickup:["M8 92 L10 66 Q16 56 40 53 L68 26 Q74 22 84 22 L146 22 Q154 24 156 34 L158 56 L246 58 L246 92 Z","M74 30 L54 52 L106 52 L106 30 Z M114 30 L114 52 L149 52 L147 34 Q146 30 140 30 Z"],
- coupe:["M10 92 L12 72 Q18 62 52 59 L98 38 Q108 34 122 34 Q164 34 196 52 L234 60 Q244 66 244 78 L244 92 Z","M104 43 L76 58 L140 58 L140 41 L122 41 Q112 41 104 43 Z M148 41 L148 58 L186 56 Q170 43 148 41 Z"]};
+ hatchback:["M24 132C20 120 20 100 26 90C30 76 36 64 46 56C60 40 78 34 102 32C142 28 190 29 214 36C236 44 258 58 274 70C308 74 346 80 366 90C378 97 382 106 382 116C382 127 378 132 370 132","M60 68C70 50 84 41 106 40C140 37 186 38 208 44C224 51 240 61 254 71L60 73Z",[132,196]],
+ sedan:["M22 132C18 118 18 98 28 89C44 82 68 80 88 76C110 57 134 40 166 37C196 34 222 38 242 48L280 71C312 75 350 81 368 91C381 99 384 111 382 122C381 130 378 132 370 132","M106 73C124 55 142 45 170 43C196 42 216 44 234 53L262 72Z",[150,208]],
+ suv:["M22 132C18 116 17 82 25 62C29 44 36 30 54 27C102 20 182 20 218 27C238 35 258 52 274 63C312 67 348 73 368 82C381 90 384 102 384 116C384 128 380 132 370 132","M40 60C43 44 50 36 64 34C108 30 176 30 210 36C227 44 242 54 256 64L40 68Z",[130,196]],
+ wagon:["M20 132C17 115 18 90 24 76C30 56 40 36 60 32C112 27 182 28 216 36C238 45 258 58 274 70C308 74 346 80 366 90C378 97 382 106 382 116C382 127 378 132 370 132","M42 66C50 48 58 41 72 40C118 36 184 37 210 44C226 51 240 61 254 71L42 72Z",[128,192]],
+ mpv:["M22 132C18 110 18 60 26 40C32 21 50 18 94 17C152 15 196 18 222 28C250 42 278 60 298 70C332 76 358 83 372 94C382 103 384 112 382 122C381 130 378 132 370 132","M38 62L43 36C49 27 68 26 100 26C150 25 190 27 214 35C234 44 254 56 270 70L38 70Z",[130,200]],
+ van:["M22 132L20 32C21 19 30 16 46 16L248 16C266 18 277 27 287 41L312 68C342 74 366 82 375 96C382 106 384 118 380 126C378 131 375 132 370 132","M222 27L250 28C262 30 269 36 277 47L291 66L222 67Z",[140,214]],
+ pickup:["M20 132L20 82C21 76 28 75 40 75L150 75L156 38C159 29 168 27 182 27L232 28C249 32 260 45 281 68C316 72 350 77 370 87C382 95 384 109 382 122C381 130 378 132 370 132","M166 66L169 40C171 35 177 35 186 35L229 36C241 40 252 52 265 67Z",[158,212]],
+ coupe:["M24 132C20 118 20 100 30 90C50 80 74 78 96 69C130 46 160 37 194 39C224 41 248 56 274 75C312 79 350 86 370 96C382 104 384 114 382 122C381 130 378 132 370 132","M112 72C134 55 158 46 192 46C216 47 234 58 252 74Z",[150,190]]};
 SHAPE.convertible=SHAPE.roadster=SHAPE.coupe;
-function art(body,color){const s=SHAPE[body]||SHAPE.hatchback,c=COLORS[color]||"#aab2bd";
- const w=x=>`<circle cx="${x}" cy="92" r="23" fill="#fff" opacity="0"/><circle cx="${x}" cy="92" r="19" fill="#15181d"/><circle cx="${x}" cy="92" r="10" fill="#cfd5dd"/><circle cx="${x}" cy="92" r="3" fill="#59616c"/>`;
- return `<svg class="art" viewBox="0 0 256 118" role="img" aria-label="Illustration générique ${esc(BODIES[body]||"")} ${esc(color||"")}"><ellipse cx="128" cy="111" rx="114" ry="5" fill="#000" opacity=".12"/><path d="${s[0]}" fill="${c}" stroke="#10131733" stroke-width="2"/><path d="${s[1]}" fill="#9fc3e0" stroke="#10131755" stroke-width="1.5"/><path d="M18 76 H240" stroke="#000" opacity=".12" stroke-width="2"/><rect x="14" y="68" width="10" height="8" rx="2" fill="#ffe9a8"/><rect x="234" y="70" width="8" height="10" rx="2" fill="#e5484d"/>${w(62)}${w(194)}</svg>`;}
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="paint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".38" stop-color="#fff" stop-opacity=".05"/><stop offset=".55" stop-color="#fff" stop-opacity=".32"/><stop offset=".66" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9cfe0"/><stop offset=".45" stop-color="#4a6075"/><stop offset=".55" stop-color="#7d97ad"/><stop offset="1" stop-color="#1d2a36"/></linearGradient>
+<radialGradient id="rim" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#b9c0c9"/><stop offset="1" stop-color="#6b737e"/></radialGradient>
+<radialGradient id="shade"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs></svg>`);
+function wheel(x){let spk="";for(let i=0;i<5;i++)spk+=`<path d="M-3.5 -5L-5.5 -19L5.5 -19L3.5 -5Z" fill="url(#rim)" transform="rotate(${i*72})"/>`;
+ return `<g transform="translate(${x} 132)"><circle r="31" fill="#121417"/><circle r="26.5" fill="none" stroke="#2c3036" stroke-width="2"/><circle r="21.5" fill="#2a2f36" stroke="#d4d9e0" stroke-width="2.5"/>${spk}<circle r="6.5" fill="url(#rim)" stroke="#59616c"/><circle r="2" fill="#3b424c"/></g>`}
+function art(body,color){const s=SHAPE[body]||SHAPE.hatchback,c=COLORS[color]||"#aab2bd",d=s[0]+"L344 132C344 112 328 96 308 96C288 96 272 112 272 132L128 132C128 112 112 96 92 96C72 96 56 112 56 132Z",[p1,p2]=s[2];
+ const top=body==="pickup"?80:body==="van"?70:76;
+ return `<svg class="art" viewBox="0 0 404 172" role="img" aria-label="Illustration générique ${esc(BODIES[body]||"")} ${esc(color||"")}">
+<ellipse cx="200" cy="162" rx="196" ry="10" fill="url(#shade)"/>
+<path d="M54 134C54 110 71 92 92 92C113 92 130 110 130 134ZM270 134C270 110 287 92 308 92C329 92 346 110 346 134Z" fill="#0b0c0e"/>
+<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#paint)" stroke="#0d1014" stroke-opacity=".45" stroke-width="1.5"/>
+<path d="M128 122L272 122L272 132L128 132ZM22 122L57 122L56 132L24 132ZM344 122L381 122C381 130 377 132 370 132L344 132Z" fill="#15181c" opacity=".85"/>
+<path d="M54 132C54 110 71 93 92 93C113 93 130 110 130 132M270 132C270 110 287 93 308 93C329 93 346 110 346 132" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="4"/>
+<path d="${s[1]}" fill="url(#glass)" stroke="#0d1014" stroke-width="3" stroke-linejoin="round"/>
+<path d="M${p2} ${body==="pickup"?37:body==="van"?28:42}L${p2} ${top-6}" stroke="#111418" stroke-width="7"/>
+<path d="M${p1} ${top}L${p1} 118Q${p1} 122 ${p1+6} 122L${p2-4} 122M${p2} ${top-4}L${p2} 122L262 122Q272 100 270 ${top}" fill="none" stroke="#000" stroke-opacity=".32" stroke-width="1.3"/>
+<path d="M32 ${top+14}C110 ${top+6} 260 ${top+4} 366 ${top+20}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/>
+<path d="M134 112L268 112" stroke="#000" stroke-opacity=".18" stroke-width="2"/>
+<g fill="#e7ebf0" stroke="#000" stroke-opacity=".35"><rect x="${p1+10}" y="${top+10}" width="17" height="4.5" rx="2.2"/><rect x="${p2+10}" y="${top+10}" width="17" height="4.5" rx="2.2"/></g>
+<path d="M258 ${top-10}C270 ${top-14} 280 ${top-10} 280 ${top-2}L262 ${top}Z" fill="${c}" stroke="#0d1014" stroke-width="1.5"/>
+<path d="M352 ${body==="van"?96:90}C366 ${body==="van"?98:92} 376 100 379 108L358 104Z" fill="#f4fbff" stroke="#5b6875" stroke-width="1.5"/>
+<path d="M368 114L381 115L380 122L366 120Z" fill="#111418"/>
+<path d="M21 ${body==="van"?70:88}L34 ${body==="van"?70:90}L31 ${body==="van"?100:104}L20 ${body==="van"?102:104}Z" fill="#d5222c" stroke="#7d0f16"/>
+${wheel(92)}${wheel(308)}</svg>`;}
+const pic=v=>v.photos?.length?`<img class="art photo" src="${v.photos.at(-1)}" alt="Photo ${esc(v.make)} ${esc(v.model)}">`:art(v.body,v.color);
 
 function seed(){
  const cu=[["Ahmed Alami","0600-000101"],["Sara Idrissi","0600-000102"],["Youssef Tazi","0600-000103"],["Fatima Zahra Bennani","0600-000104"],["Omar Chraibi","0600-000105"],["Khadija Amrani","0600-000106"],["Mehdi Ouazzani","0600-000107"],["Nadia Fassi","0600-000108"],["Rachid Berrada","0600-000109"],["Hind Lahlou","0600-000110"]].map((c,i)=>({id:"c"+(i+1),name:c[0],phone:c[1],city:"Safi",note:""}));
@@ -70,8 +94,8 @@ async function guessColor(url){const i=new Image();i.src=url;await i.decode();co
 
 /* ---------- views ---------- */
 const head=(t,back,extra="")=>`${back?`<button class="back" data-go="${back}">← Retour</button>`:""}<div class="h"><h1>${t}</h1>${extra}</div>`;
-const carCard=v=>`<button class="card car" data-go="car:${v.id}">${art(v.body,v.color)}<b>${esc(v.make)} ${esc(v.model)}</b><span class="mut">${esc(v.year)} · ${esc(cname(v))}</span><span class="plate">${esc(v.plate)}</span></button>`;
-const repRow=r=>{const v=by("cars",r.vid);return`<button class="card row" data-go="repair:${r.id}">${art(v.body,v.color)}<span class="gr"><b>${esc(v.make)} ${esc(v.model)} · ${esc(v.plate)}</b><span class="mut">${r.id} · ${fd(r.date)} · ${esc(cname(v))}</span>${badge(r.status)}</span></button>`};
+const carCard=v=>`<button class="card car" data-go="car:${v.id}">${pic(v)}<b>${esc(v.make)} ${esc(v.model)}</b><span class="mut">${esc(v.year)} · ${esc(cname(v))}</span><span class="plate">${esc(v.plate)}</span></button>`;
+const repRow=r=>{const v=by("cars",r.vid);return`<button class="card row" data-go="repair:${r.id}">${pic(v)}<span class="gr"><b>${esc(v.make)} ${esc(v.model)} · ${esc(v.plate)}</b><span class="mut">${r.id} · ${fd(r.date)} · ${esc(cname(v))}</span>${badge(r.status)}</span></button>`};
 const none=t=>`<p class="mut">${t}</p>`;
 const V={
  home(){const act=D.repairs.filter(r=>!done(r)),fin=D.repairs.filter(done),val=D.parts.reduce((a,p)=>a+p.qty*p.buy,0);
@@ -93,7 +117,7 @@ const V={
  clientForm(id){const c=id?by("customers",id):{city:"Safi"};setTimeout(()=>onSubmit(d=>{if(id)Object.assign(c,d);else{id="c"+uid();D.customers.push({id,...d})}log("Client enregistré : "+d.name);save();go("client",id)}));
   return head(id?"Modifier le client":"Nouveau client","clients")+`<form id="form" class="card">${F("name","Nom complet",c.name,{req:1})}${F("phone","Téléphone",c.phone,{req:1,type:"tel"})}${F("city","Ville",c.city)}${F("note","Note",c.note,{area:1})}<button class="pri wide">Enregistrer</button></form>`},
  car(id){const v=by("cars",id),c=by("customers",v.cid),rs=D.repairs.filter(r=>r.vid===id).reverse(),kv=(a,b)=>`<div class="kv"><span class="mut">${a}</span><span>${esc(b)||"—"}</span></div>`;
-  return head(`${esc(v.make)} ${esc(v.model)}`,"cars",`<button data-go="carForm:${id}">Modifier</button>`)+`<section class="hero">${art(v.body,v.color)}<span class="plate">${esc(v.plate)}</span><small>Illustration générique (${esc(BODIES[v.body]||"")}) à la couleur actuelle. Elle ne représente pas la finition exacte.</small></section>
+  return head(`${esc(v.make)} ${esc(v.model)}`,"cars",`<button data-go="carForm:${id}">Modifier</button>`)+`<section class="hero">${pic(v)}<span class="plate">${esc(v.plate)}</span><small>${v.photos.length?"Photo du véhicule":`Illustration générique (${esc(BODIES[v.body]||"")}) à la couleur actuelle. Elle ne représente pas le modèle ni la finition exacts.`}</small></section>
   <div class="card">${kv("Année",v.year)}${kv("Génération",v.gen)}${kv("Motorisation",v.engine)}${kv("Carburant",v.fuel)}${kv("VIN / châssis",v.vin)}${kv("1re mise en circulation",v.first?fd(v.first):"")}${kv("Couleur d'origine",v.factory)}${kv("Couleur actuelle",v.color)}${kv("Peinture / covering",v.wrap)}<div class="kv"><span class="mut">Propriétaire</span><button class="link" data-go="client:${c.id}">${esc(c.name)}</button></div></div>
   ${v.photos.length?`<div class="shots">${v.photos.map(p=>`<img src="${p}" alt="Photo du véhicule">`).join("")}</div>`:""}
   <button class="pri wide" data-go="repairForm::${id}">+ Ouvrir une réparation</button><h3>Historique du véhicule</h3>${rs.map(r=>`<button class="card tl" data-go="repair:${r.id}"><b>${fd(r.date)} · ${esc(r.km)} km</b>${badge(r.status)}<span>${esc(r.work||r.complaint)}</span>${r.parts.length?`<span class="mut">Pièces : ${r.parts.map(p=>`${p.q}× ${esc(p.name)}`).join(", ")}</span>`:""}</button>`).join("")||none("Première visite.")}`},
@@ -112,7 +136,7 @@ const V={
   setTimeout(()=>{if(lock)return;$("#st").onchange=e=>{r.status=e.target.value;log(`${id} → ${r.status}`);save();render()};
    const f=$("#addp");f&&(f.onsubmit=e=>{e.preventDefault();const p=by("parts",f.pid.value),q=Math.floor(+f.q.value);if(!(q>0))return;if(q>p.qty)return toast(`Stock insuffisant : ${p.qty} disponible(s).`);p.qty-=q;const l=r.parts.find(x=>x.pid===p.id);l?l.q+=q:r.parts.push({pid:p.id,name:p.name,ref:p.ref,q,price:p.sell});log(`${id} : ${q}× ${p.name}`);save();render()});
    $("#rph").onchange=async e=>{try{for(const file of e.target.files)r.photos.push(await shrink(file));r.photos=r.photos.slice(-6);save();render()}catch(err){toast("Photo illisible.")}}});
-  return head(id,"repairs",`<button data-go="repairForm:${id}">Modifier</button>`)+`<button class="card row" data-go="car:${v.id}">${art(v.body,v.color)}<span class="gr"><b>${esc(v.make)} ${esc(v.model)}</b><span class="plate">${esc(v.plate)}</span><span class="mut">${esc(cname(v))}</span></span></button>
+  return head(id,"repairs",`<button data-go="repairForm:${id}">Modifier</button>`)+`<button class="card row" data-go="car:${v.id}">${pic(v)}<span class="gr"><b>${esc(v.make)} ${esc(v.model)}</b><span class="plate">${esc(v.plate)}</span><span class="mut">${esc(cname(v))}</span></span></button>
   <div class="card"><label for="st">Statut</label>${lock?badge(r.status):`<select id="st">${STAT.map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select>`}${kv("Date et kilométrage",fd(r.date)+" · "+r.km+" km")}${kv("Problème signalé",r.complaint)}${kv("Codes défaut",r.codes)}${kv("Diagnostic",r.diag)}${kv("Travaux effectués",r.work)}${kv("Technicien",r.tech)}</div>
   <h3>Pièces et produits</h3><div class="card">${r.parts.map((p,i)=>`<div class="kv"><span>${p.q}× ${esc(p.name)}<br><small class="mut">${esc(p.ref)}</small></span><span>${dh(p.q*p.price)} ${lock?"":`<button class="x" data-rm="${i}" aria-label="Retirer">✕</button>`}</span></div>`).join("")||none("Aucune pièce.")}${lock?"":`<form id="addp" class="add"><select name="pid" aria-label="Article">${D.parts.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.qty}) · ${dh(p.sell)}</option>`).join("")}</select><input name="q" type="number" min="1" value="1" aria-label="Quantité"><button class="pri">Ajouter</button></form>`}
   <div class="kv"><span>Main-d'œuvre</span><span>${dh(r.labor)}</span></div><div class="kv tot"><span>Total</span><span>${dh(total(r))}</span></div></div>
